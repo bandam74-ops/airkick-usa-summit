@@ -39,8 +39,24 @@ p { margin: 0 0 .6em; }
 /* ---------- Language switching ---------- */
 html[data-lang="en"] body [lang="ko"] { display: none !important; }
 html[data-lang="ko"] body [lang="en"] { display: none !important; }
-/* Korean sub-lines that accompany always-visible English slogans */
-.ko-sub { display: block; font-size: .95rem; opacity: .85; font-weight: 500; letter-spacing: 0; }
+/* Korean typography: Anton has no Hangul, so headings switch to Noto Sans KR Black */
+html[data-lang="ko"] .display,
+html[data-lang="ko"] .track-label,
+html[data-lang="ko"] .track-tagline,
+html[data-lang="ko"] .day-body h3,
+html[data-lang="ko"] .pass h4,
+html[data-lang="ko"] .form-title,
+html[data-lang="ko"] .fc-line,
+html[data-lang="ko"] .quote-band p,
+html[data-lang="ko"] .hm-date {
+  font-family: "Noto Sans KR", sans-serif; font-weight: 900; letter-spacing: -.02em;
+}
+html[data-lang="ko"] .display { line-height: 1.15; font-size: clamp(2rem, 5.4vw, 3.8rem); }
+html[data-lang="ko"] .day-body h3 { font-size: 2rem; }
+html[data-lang="ko"] .track-label { font-size: 1.9rem; }
+html[data-lang="ko"] .track-tagline { font-size: 1.3rem; }
+html[data-lang="ko"] .eyebrow, html[data-lang="ko"] .hero-pillars, html[data-lang="ko"] .hm-place { letter-spacing: .12em; }
+.ht-ko { margin: 12px 0 0; font-weight: 700; font-size: clamp(1rem, 2.2vw, 1.3rem); color: #cfd8e6; }
 
 .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
 
@@ -86,8 +102,9 @@ html[data-lang="ko"] body [lang="en"] { display: none !important; }
   background: rgba(255,255,255,.1); color: var(--white); border: 1px solid rgba(255,255,255,.3);
   border-radius: 999px; padding: .4em .85em; font-weight: 700; cursor: pointer; font-family: var(--font-body);
 }
-.lang-toggle .lt-sep { opacity: .4; margin: 0 .25em; }
-html[data-lang="en"] .lt-ko, html[data-lang="ko"] .lt-en { opacity: .45; }
+.lang-toggle { font-size: .85rem; letter-spacing: .04em; white-space: nowrap; transition: background .15s; }
+.lang-toggle:hover { background: rgba(255,255,255,.22); }
+.lang-toggle:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
 .nav-burger { display: none; width: 42px; height: 42px; background: none; border: 0; cursor: pointer; padding: 9px; }
 .nav-burger span { display: block; height: 2px; background: var(--white); margin: 5px 0; transition: transform .2s, opacity .2s; }
 .nav-burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
@@ -208,7 +225,6 @@ html[data-lang="en"] .lt-ko, html[data-lang="ko"] .lt-en { opacity: .45; }
 .track li { padding-left: 22px; position: relative; font-weight: 600; }
 .track li::before { content: ""; position: absolute; left: 0; top: .6em; width: 10px; height: 2px; background: var(--white); }
 .track-tagline { font-family: var(--font-display); font-size: 1.6rem; letter-spacing: .02em; border-top: 1px solid rgba(255,255,255,.25); padding-top: 18px; margin: 0; }
-.track-tagline [lang="ko"] { display: block; font-family: var(--font-body); font-size: .95rem; font-weight: 600; opacity: .85; }
 .flow { list-style: none; padding: 0; margin: 60px 0 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; counter-reset: f; }
 .flow li { padding: 22px 18px; border-left: 1px solid var(--line); position: relative; }
 .flow li:first-child { border-left: 0; }
@@ -361,7 +377,7 @@ html[data-lang="en"] .lt-ko, html[data-lang="ko"] .lt-en { opacity: .45; }
 }
 .fc-line { font-family: var(--font-display); font-size: clamp(2rem, 5.5vw, 4rem); text-transform: uppercase; line-height: 1.05; margin-bottom: 10px; }
 .fc-line em { font-style: normal; display: block; color: var(--navy); }
-.final-cta .ko-sub { margin-bottom: 28px; }
+.fc-line { margin-bottom: 28px !important; }
 .final-cta .btn-red { background: var(--white); color: var(--red); box-shadow: 0 10px 30px rgba(0,0,0,.25); }
 .final-cta .btn-red:hover { background: var(--navy); color: var(--white); }
 .site-footer { background: #040f1f; color: #8fa1ba; padding: 50px 0 90px; font-size: .88rem; }

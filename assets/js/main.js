@@ -10,14 +10,25 @@
     root.setAttribute("data-lang", lang);
     root.setAttribute("lang", lang);
     try { localStorage.setItem("ak-lang", lang); } catch (e) {}
+    applyLangText();
     renderPrices();
     renderSummary();
+    if (msg) msg.textContent = "";
   }
   function t(en, ko) { return getLang() === "ko" ? ko : en; }
+  // Text that can't hold <span lang> children (select options, document title)
+  function applyLangText() {
+    var ko = getLang() === "ko";
+    document.title = ko ? "2027 에어킥 USA 태권도 시범 서밋" : "2027 AIRKICK USA T.K.D Demo Summit";
+    document.querySelectorAll("option[data-en]").forEach(function (o) {
+      o.textContent = o.getAttribute(ko ? "data-ko" : "data-en");
+    });
+  }
 
   var saved = null;
   try { saved = localStorage.getItem("ak-lang"); } catch (e) {}
   if (saved === "ko") { root.setAttribute("data-lang", "ko"); root.setAttribute("lang", "ko"); }
+  var msg = null; // set below once the form exists
 
   document.getElementById("langToggle").addEventListener("click", function () {
     setLang(getLang() === "en" ? "ko" : "en");
@@ -95,7 +106,7 @@
       '<div class="lc-photo ' + (L.photo ? "" : "ph") + '" ' +
         (L.photo ? 'style="background-image:url(\'' + esc(L.photo) + '\')"' : 'data-ph="PHOTO"') + "></div>" +
       '<div class="lc-num">' + pad(i + 1) + "</div>" +
-      '<div class="lc-info"><p class="lc-tag">AIRKICK LEGEND</p>' +
+      '<div class="lc-info"><p class="lc-tag"><span lang="en">AIRKICK LEGEND</span><span lang="ko">에어킥 레전드</span></p>' +
       '<h3><span lang="en">' + esc(L.en) + '</span><span lang="ko">' + esc(L.ko) + "</span></h3>" +
       '<p class="lc-spec">' + bi(L.specialty) + "</p></div>";
     card.addEventListener("click", function () { openLegend(L); });
@@ -112,7 +123,7 @@
           ? '<iframe src="' + esc(L.video) + '" title="' + esc(L.en) + ' video" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'
           : '<div class="ph lm-ph" data-ph="SIGNATURE TECHNIQUE VIDEO"></div>') +
       "</div>" +
-      '<p class="lc-tag">AIRKICK LEGEND</p>' +
+      '<p class="lc-tag"><span lang="en">AIRKICK LEGEND</span><span lang="ko">에어킥 레전드</span></p>' +
       '<h3><span lang="en">' + esc(L.en) + '</span><span lang="ko">' + esc(L.ko) + "</span></h3>" +
       '<dl class="lm-dl">' +
         '<dt><span lang="en">Signature skill</span><span lang="ko">대표 기술</span></dt><dd>' + bi(L.specialty) + "</dd>" +
@@ -165,7 +176,7 @@
   /* ---------- Registration form ---------- */
   var form = document.getElementById("regForm");
   var summary = document.getElementById("regSummary");
-  var msg = document.getElementById("formMsg");
+  msg = document.getElementById("formMsg");
   var submitBtn = document.getElementById("regSubmit");
 
   function currentType() { return form.querySelector('input[name="type"]:checked').value; }
@@ -310,4 +321,5 @@
   });
 
   applyType();
+  applyLangText();
 })();
