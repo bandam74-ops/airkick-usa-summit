@@ -104,7 +104,10 @@
     card.className = "legend-card";
     card.innerHTML =
       '<div class="lc-photo ' + (L.photo ? "" : "ph") + '" ' +
-        (L.photo ? 'style="background-image:url(\'' + esc(L.photo) + '\')"' : 'data-ph="PHOTO"') + "></div>" +
+        (L.photo
+          ? 'role="img" aria-label="' + esc(L.en) + '" style="background-image:url(\'' + esc(L.photo) + '\')' +
+            (L.focus ? ";background-position:" + esc(L.focus) : "") + '"'
+          : 'data-ph="PHOTO"') + "></div>" +
       '<div class="lc-num">' + pad(i + 1) + "</div>" +
       '<div class="lc-info"><p class="lc-tag"><span lang="en">AIRKICK LEGEND</span><span lang="ko">에어킥 레전드</span></p>' +
       '<h3><span lang="en">' + esc(L.en) + '</span><span lang="ko">' + esc(L.ko) + "</span></h3>" +
@@ -118,10 +121,12 @@
       ? "<ul>" + L.awards.map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + "</ul>"
       : '<p class="tba">' + bi(null) + "</p>";
     modalBody.innerHTML =
-      '<div class="lm-media">' +
+      '<div class="lm-media' + (!L.video && L.photo ? " lm-photo" : "") + '">' +
         (L.video
           ? '<iframe src="' + esc(L.video) + '" title="' + esc(L.en) + ' video" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'
-          : '<div class="ph lm-ph" data-ph="SIGNATURE TECHNIQUE VIDEO"></div>') +
+          : L.photo
+            ? '<img src="' + esc(L.photo) + '" alt="' + esc(L.en) + '" />'
+            : '<div class="ph lm-ph" data-ph="SIGNATURE TECHNIQUE VIDEO"></div>') +
       "</div>" +
       '<p class="lc-tag"><span lang="en">AIRKICK LEGEND</span><span lang="ko">에어킥 레전드</span></p>' +
       '<h3><span lang="en">' + esc(L.en) + '</span><span lang="ko">' + esc(L.ko) + "</span></h3>" +
