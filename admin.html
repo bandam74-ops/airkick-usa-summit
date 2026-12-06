@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Summit Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --navy:#071b35; --blue:#174a91; --red:#c62535; --line:#e3e8ef; --soft:#f4f6fa; --ink:#0e1a2b; --ink2:#5a6578; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:"Inter","Noto Sans KR",system-ui,sans-serif; background:var(--soft); color:var(--ink); }
+    header { background:var(--navy); color:#fff; padding:18px 24px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+    header h1 { font-family:"Anton",sans-serif; font-weight:400; letter-spacing:.04em; margin:0; font-size:1.5rem; }
+    header h1 b { color:var(--red); font-weight:400; }
+    .tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    input[type=password], input[type=search], select { padding:9px 12px; border-radius:8px; border:1px solid #cfd7e3; font:inherit; }
+    button, .filebtn { padding:9px 14px; border-radius:8px; border:0; background:var(--red); color:#fff; font-weight:800; cursor:pointer; font:inherit; font-weight:700; }
+    button.ghost, .filebtn { background:transparent; border:1px solid rgba(255,255,255,.5); }
+    .filebtn input { display:none; }
+    main { padding:24px; max-width:1400px; margin:0 auto; }
+    .msg { padding:12px 16px; border-radius:10px; background:#fff3cd; color:#7a5a00; margin-bottom:16px; display:none; }
+    .msg.show { display:block; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px; }
+    .kpi { background:#fff; border-radius:12px; padding:18px; border:1px solid var(--line); }
+    .kpi span { font-size:.72rem; font-weight:800; letter-spacing:.12em; color:var(--ink2); text-transform:uppercase; }
+    .kpi b { display:block; font-family:"Anton",sans-serif; font-weight:400; font-size:2.2rem; color:var(--navy); line-height:1.1; margin-top:4px; }
+    .kpi small { color:var(--ink2); }
+    .bar { height:8px; background:var(--line); border-radius:99px; margin-top:10px; overflow:hidden; }
+    .bar i { display:block; height:100%; background:var(--blue); border-radius:99px; }
+    .bar i.warn { background:#d98e04; } .bar i.over { background:var(--red); }
+    h2 { font-size:1rem; letter-spacing:.1em; text-transform:uppercase; margin:32px 0 12px; color:var(--navy); }
+    .twocol { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .card { background:#fff; border-radius:12px; border:1px solid var(--line); padding:16px; overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:.88rem; }
+    th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); white-space:nowrap; }
+    th { font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink2); background:var(--soft); position:sticky; top:0; cursor:pointer; user-select:none; }
+    td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+    td.notes { white-space:normal; min-width:200px; max-width:340px; color:var(--ink2); }
+    .pill { display:inline-block; padding:2px 8px; border-radius:99px; font-size:.72rem; font-weight:800; letter-spacing:.05em; background:var(--soft); }
+    .pill.dojang { background:#e7eefb; color:var(--blue); } .pill.master { background:#e9f6ee; color:#157347; }
+    .pill.student { background:#fdecee; color:var(--red); } .pill.show { background:#f1f1f1; color:#555; }
+    .pill.paid { background:#e9f6ee; color:#157347; } .pill.pending { background:#fff3cd; color:#7a5a00; }
+    .filters { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+    @media (max-width:800px) { .twocol { grid-template-columns:1fr; } main { padding:16px; } }
+  </style>
+</head>
+<body>
+<header>
+  <h1>AIRKICK <b>USA</b> · SUMMIT ADMIN</h1>
+  <div class="tools">
+    <input type="password" id="key" placeholder="Admin key" autocomplete="current-password" />
+    <button id="loadBtn" type="button">Load</button>
+    <label class="filebtn">Import CSV<input type="file" id="csvFile" accept=".csv,text/csv" /></label>
+    <button class="ghost" id="exportBtn" type="button">Export CSV</button>
+  </div>
+</header>
+
+<main>
+  <div class="msg" id="msg"></div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="twocol">
+    <div>
+      <h2>By registration type</h2>
+      <div class="card"><table id="byType"></table></div>
+    </div>
+    <div>
+      <h2>By student level</h2>
+      <div class="card"><table id="byLevel"></table></div>
+    </div>
+  </div>
+
+  <h2>By dojang</h2>
+  <div class="card"><table id="byDojang"></table></div>
+
+  <h2>All registrations</h2>
+  <div class="filters">
+    <input type="search" id="q" placeholder="Search name, dojang, email, city…" />
+    <select id="fType"><option value="">All types</option><option>dojang</option><option>master</option><option>student</option><option>show</option></select>
+    <select id="fPay"><option value="">All payment</option><option>pending</option><option>paid</option></select>
+  </div>
+  <div class="card"><table id="rows"></table></div>
+</main>
+
+<script src="assets/js/config.js"></script>
+<script>
+(function () {
+  "use strict";
+  var CFG = window.SUMMIT_CONFIG || {};
+  var CAP = CFG.capacity || { show: 700, seminar: 2000 };
+  var P = CFG.prices || {};
+  var data = [];
+  var sortKey = "submittedAt", sortDir = -1;
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function n(v) { v = parseInt(v, 10); return isNaN(v) ? 0 : v; }
+  function msg(t) { var m = $("msg"); m.textContent = t || ""; m.classList.toggle("show", !!t); }
+
+  try { $("key").value = sessionStorage.getItem("ak-admin-key") || ""; } catch (e) {}
+
+  /* ---- Load from Apps Script ---- */
+  $("loadBtn").addEventListener("click", load);
+  $("key").addEventListener("keydown", function (e) { if (e.key === "Enter") load(); });
+  function load() {
+    if (!CFG.registrationEndpoint) { msg("registrationEndpoint is not set in assets/js/config.js. You can still Import CSV."); return; }
+    var key = $("key").value.trim();
+    if (!key) { msg("Enter the admin key."); return; }
+    try { sessionStorage.setItem("ak-admin-key", key); } catch (e) {}
+    msg("Loading…");
+    fetch(CFG.registrationEndpoint + "?key=" + encodeURIComponent(key))
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.error || "failed");
+        data = res.rows; msg(""); render();
+      })
+      .catch(function (err) { msg("Could not load: " + err.message); });
+  }
+
+  /* ---- CSV import / export ---- */
+  function parseCSV(text) {
+    var rows = [], row = [], f = "", q = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; }
+        else f += c;
+      } else if (c === '"') q = true;
+      else if (c === ",") { row.push(f); f = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && text[i + 1] === "\n") i++;
+        row.push(f); rows.push(row); row = []; f = "";
+      } else f += c;
+    }
+    if (f || row.length) { row.push(f); rows.push(row); }
+    var head = rows.shift() || [];
+    return rows.filter(function (r) { return r.some(function (x) { return x !== ""; }); })
+      .map(function (r) { var o = {}; head.forEach(function (h, i) { o[h.trim()] = r[i]; }); return o; });
+  }
+  $("csvFile").addEventListener("change", function (e) {
+    var file = e.target.files[0]; if (!file) return;
+    var rd = new FileReader();
+    rd.onload = function () { data = parseCSV(String(rd.result).replace(/^﻿/, "")); msg(""); render(); };
+    rd.readAsText(file);
+    e.target.value = "";
+  });
+  $("exportBtn").addEventListener("click", function () {
+    if (!data.length) { msg("Nothing to export."); return; }
+    var cols = Object.keys(data[0]);
+    var csv = [cols.join(",")].concat(data.map(function (r) {
+      return cols.map(function (c) { var v = String(r[c] == null ? "" : r[c]); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(",");
+    })).join("\r\n");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "airkick-summit-registrations.csv";
+    a.click();
+  });
+
+  /* ---- Render ---- */
+  ["q", "fType", "fPay"].forEach(function (id) { $(id).addEventListener("input", renderRows); });
+
+  function render() { renderKpis(); renderGroups(); renderRows(); }
+
+  function totals(list) {
+    return list.reduce(function (t, r) {
+      t.masters += n(r.masters); t.students += n(r.students); t.guests += n(r.guests);
+      if (String(r.paymentStatus).toLowerCase() === "paid") t.paid++;
+      return t;
+    }, { masters: 0, students: 0, guests: 0, paid: 0 });
+  }
+
+  function capBar(used, cap) {
+    var pct = cap ? used / cap * 100 : 0;
+    var cls = pct >= 100 ? "over" : pct >= 85 ? "warn" : "";
+    return '<div class="bar"><i class="' + cls + '" style="width:' + Math.min(100, pct).toFixed(1) + '%"></i></div>' +
+      "<small>" + pct.toFixed(1) + "% of " + cap.toLocaleString() + " · " + Math.max(0, cap - used).toLocaleString() + " left</small>";
+  }
+
+  function renderKpis() {
+    var t = totals(data);
+    var seminar = t.masters + t.students;
+    var show = seminar + t.guests;
+    var dojangs = {};
+    data.forEach(function (r) { if (r.dojang) dojangs[String(r.dojang).trim().toLowerCase()] = 1; });
+    var revenue = (P.master != null && P.student != null && P.show != null)
+      ? "$" + (t.masters * P.master + t.students * P.student + t.guests * P.show).toLocaleString() : "—";
+    $("kpis").innerHTML = [
+      ["Registrations", data.length, t.paid + " paid · " + (data.length - t.paid) + " pending"],
+      ["Dojangs", Object.keys(dojangs).length, ""],
+      ["Masters", t.masters, "Master Track"],
+      ["Students", t.students, "Student Track"],
+      ["Show-only guests", t.guests, ""],
+      ["Performance seats", show, capBar(show, CAP.show)],
+      ["Seminar participants", seminar, capBar(seminar, CAP.seminar)],
+      ["Est. revenue", revenue, P.master == null ? "set prices in config.js" : ""],
+    ].map(function (k) {
+      return '<div class="kpi"><span>' + k[0] + "</span><b>" + k[1] + "</b>" + (k[2] ? "<small>" + k[2] + "</small>" : "") + "</div>";
+    }).join("");
+  }
+
+  function groupTable(el, keyFn, label) {
+    var g = {};
+    data.forEach(function (r) {
+      var k = keyFn(r) || "—";
+      var o = g[k] || (g[k] = { regs: 0, masters: 0, students: 0, guests: 0, paid: 0 });
+      o.regs++; o.masters += n(r.masters); o.students += n(r.students); o.guests += n(r.guests);
+      if (String(r.paymentStatus).toLowerCase() === "paid") o.paid++;
+    });
+    var keys = Object.keys(g).sort(function (a, b) { return (g[b].masters + g[b].students + g[b].guests) - (g[a].masters + g[a].students + g[a].guests); });
+    el.innerHTML = "<thead><tr><th>" + label + '</th><th class="num">Regs</th><th class="num">Masters</th><th class="num">Students</th><th class="num">Guests</th><th class="num">Total</th><th class="num">Paid</th></tr></thead><tbody>' +
+      (keys.length ? keys.map(function (k) {
+        var o = g[k];
+        return "<tr><td>" + esc(k) + '</td><td class="num">' + o.regs + '</td><td class="num">' + o.masters + '</td><td class="num">' + o.students +
+          '</td><td class="num">' + o.guests + '</td><td class="num"><b>' + (o.masters + o.students + o.guests) + '</b></td><td class="num">' + o.paid + "/" + o.regs + "</td></tr>";
+      }).join("") : '<tr><td colspan="7">No data</td></tr>') + "</tbody>";
+  }
+
+  function renderGroups() {
+    groupTable($("byType"), function (r) { return r.type; }, "Type");
+    groupTable($("byLevel"), function (r) { return n(r.students) ? r.level : ""; }, "Level");
+    groupTable($("byDojang"), function (r) { return r.dojang ? String(r.dojang).trim() + (r.state ? " (" + r.state + ")" : "") : ""; }, "Dojang");
+  }
+
+  var COLS = [
+    ["submittedAt", "Date"], ["type", "Type"], ["dojang", "Dojang"], ["name", "Name"], ["email", "Email"], ["phone", "Phone"],
+    ["city", "City"], ["state", "State"], ["masters", "M", 1], ["students", "S", 1], ["guests", "G", 1],
+    ["level", "Level"], ["paymentStatus", "Payment"], ["membershipInterest", "Membership?"], ["notes", "Notes"]
+  ];
+  function renderRows() {
+    var q = $("q").value.trim().toLowerCase(), ft = $("fType").value, fp = $("fPay").value;
+    var list = data.filter(function (r) {
+      if (ft && r.type !== ft) return false;
+      if (fp && String(r.paymentStatus || "pending").toLowerCase() !== fp) return false;
+      if (q && ![r.name, r.dojang, r.email, r.city, r.state].join(" ").toLowerCase().includes(q)) return false;
+      return true;
+    }).sort(function (a, b) {
+      var x = a[sortKey], y = b[sortKey];
+      var numeric = COLS.some(function (c) { return c[0] === sortKey && c[2]; });
+      if (numeric) { x = n(x); y = n(y); } else { x = String(x || ""); y = String(y || ""); }
+      return (x > y ? 1 : x < y ? -1 : 0) * sortDir;
+    });
+    $("rows").innerHTML = "<thead><tr>" + COLS.map(function (c) {
+      return '<th data-k="' + c[0] + '"' + (c[2] ? ' class="num"' : "") + ">" + c[1] + (sortKey === c[0] ? (sortDir > 0 ? " ▲" : " ▼") : "") + "</th>";
+    }).join("") + "</tr></thead><tbody>" +
+    (list.length ? list.map(function (r) {
+      return "<tr>" + COLS.map(function (c) {
+        var v = r[c[0]];
+        if (c[0] === "submittedAt" && v) v = new Date(v).toLocaleString();
+        if (c[0] === "type") return '<td><span class="pill ' + esc(v) + '">' + esc(v) + "</span></td>";
+        if (c[0] === "paymentStatus") { v = v || "pending"; return '<td><span class="pill ' + esc(String(v).toLowerCase()) + '">' + esc(v) + "</span></td>"; }
+        if (c[0] === "email" && v) return '<td><a href="mailto:' + esc(v) + '">' + esc(v) + "</a></td>";
+        return "<td" + (c[2] ? ' class="num"' : c[0] === "notes" ? ' class="notes"' : "") + ">" + esc(v) + "</td>";
+      }).join("") + "</tr>";
+    }).join("") : '<tr><td colspan="' + COLS.length + '">No registrations</td></tr>') + "</tbody>";
+    $("rows").querySelectorAll("th").forEach(function (th) {
+      th.addEventListener("click", function () {
+        var k = th.getAttribute("data-k");
+        if (sortKey === k) sortDir *= -1; else { sortKey = k; sortDir = 1; }
+        renderRows();
+      });
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
